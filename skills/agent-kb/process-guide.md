@@ -22,14 +22,13 @@ The aim is fewer attempts on recurring tasks, especially data analysis and tooli
    - Copilot: `.github/skills/agent-kb/` (shared), or your personal skills location (personal).
    - Claude Code: `.claude/skills/agent-kb/` or `~/.claude/skills/agent-kb/`.
    - A personal KB needs a personal install, or an excluded `.github/skills/agent-kb/`.
-2. **Run `agent-kb init`.** Answer four questions:
+2. **Run `agent-kb init`.** Answer three questions:
    - shared or personal;
    - KB path;
-   - which instruction file gets the read protocol;
-   - task scope.
+   - which instruction file gets the read protocol.
 
-   Approve the proposed files.
-3. **Backfill.** Open 10 to 15 recent chats where tasks took several attempts and run `agent-kb backfill` in each. Review every proposal, and expect to skip a lot.
+   Approve the proposed files. The read rule starts with a broad scope ("multi-step task"). Captures propose a narrower, accurate scope once the KB has entries, so you don't have to predict your task types up front.
+3. **Fill from past chats.** Open 10 to 15 recent chats where tasks took several attempts and run `agent-kb capture` in each. Capture works the same in old and new chats; it handles the age of each result itself. Review every proposal, and expect to skip a lot.
    - **Pilot on two chats first**, picked because you remember what happened in them. Compare the agent's context check and inventory with your memory. If it misses tasks or calls compacted history "full", fix the skill before running the rest.
    - **Answer the gap questions.** The agent asks whether unverified tasks worked. Your memory fills what the transcript lost; "don't know" drops the task.
    - **Accept "Nothing usable".** It's a valid result, not a failure. Long chats are often compacted, so the best material usually comes from the most recent ones.
@@ -59,6 +58,7 @@ Capture right after the task, while the chat still holds the full history. A cap
   - a convention becomes an instruction-file rule.
 
   Remove or shorten the entry once the replacement exists.
+- **Scope.** Each capture compares the read rule's scope with the task families in the index. It proposes widening the scope when a new family appears, and replacing the broad starting scope once there are 5 or more entries. Expect the first scope proposal while filling from past chats.
 - **Pruning.** No scheduled pruning until the index passes about 40 lines. Then review entries with zero confirmations that are older than a few months, and delete what nobody used.
 
 ## Checking that it works
@@ -68,7 +68,7 @@ After 2 to 4 weeks, check:
 - Do recurring tasks take fewer attempts than before?
 - Are entries getting confirmations, or is the KB write-only?
 
-If entries are never loaded, the problem is usually naming (entries named by technique, not goal) or the read rule's scope. If entries are loaded but don't help, they're probably too generic; tighten the non-obvious filter.
+If entries are never loaded, the problem is usually naming (entries named by technique, not goal) or a scope that is too narrow. Widen it by hand or in the next capture. If entries are loaded but don't help, they're probably too generic; tighten the non-obvious filter.
 
 ## Tool notes
 
@@ -79,4 +79,4 @@ If entries are never loaded, the problem is usually naming (entries named by tec
 
 ## Reusing in another project
 
-The skill folder is generic. The KB content belongs to the project and never travels with the skill. For a new project: install the skill, run `init`, and backfill. Don't copy entries from another project's KB. Org facts and recipes are specific to the org they came from, and client content may not be yours to reuse.
+The skill folder is generic. The KB content belongs to the project and never travels with the skill. For a new project: install the skill, run `init`, and run `capture` in past chats. Don't copy entries from another project's KB. Org facts and recipes are specific to the org they came from, and client content may not be yours to reuse.
